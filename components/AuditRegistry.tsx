@@ -1,8 +1,8 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SchoolAudit, User, Role } from '../types';
-import { SCHOOLS } from '../constants';
+import { SchoolAudit, User, Role } from '../types.ts';
+import { SCHOOLS } from '../constants.ts';
 
 interface RegistryProps {
   audits: Record<string, SchoolAudit>;

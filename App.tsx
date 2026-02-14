@@ -1,21 +1,22 @@
 
 import React, { useState, useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Sidebar from './components/Sidebar';
-import Header from './components/Header';
-import Dashboard from './components/Dashboard';
-import AuditRegistry from './components/AuditRegistry';
-import FieldAudit from './components/FieldAudit';
-import VisitPlanComponent from './components/VisitPlan';
-import LoginScreen from './components/LoginScreen';
-import { User, SchoolAudit, AuditRecord, VisitPlan, FlagStatus, Notification, Role } from './types';
-import { SCHOOLS, KPIS } from './constants';
-import { supabase } from './lib/supabase';
+import Sidebar from './components/Sidebar.tsx';
+import Header from './components/Header.tsx';
+import Dashboard from './components/Dashboard.tsx';
+import AuditRegistry from './components/AuditRegistry.tsx';
+import FieldAudit from './components/FieldAudit.tsx';
+import VisitPlanComponent from './components/VisitPlan.tsx';
+import LoginScreen from './components/LoginScreen.tsx';
+import { User, SchoolAudit, AuditRecord, VisitPlan, FlagStatus, Notification, Role } from './types.ts';
+import { SCHOOLS, KPIS } from './constants.ts';
+import { supabase } from './lib/supabase.ts';
 
 const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [selectedYear, setSelectedYear] = useState('2025-26');
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
   const [audits, setAudits] = useState<Record<string, SchoolAudit>>(() => {
     const initial: Record<string, SchoolAudit> = {};
@@ -44,71 +45,78 @@ const App: React.FC = () => {
   // Data Fetching Logic
   useEffect(() => {
     const loadData = async () => {
-      // 1. Fetch Audit Records
-      const { data: auditData, error: auditError } = await supabase
-        .from('audit_records')
-        .select('*');
-      
-      if (!auditError && auditData) {
-        setAudits(prev => {
-          const updated = { ...prev };
-          auditData.forEach(row => {
-            if (updated[row.school_name]) {
-              updated[row.school_name].visitRecords[row.visit_id][row.kpi_id] = {
-                kpiId: row.kpi_id,
-                actual: row.actual,
-                rating: row.rating,
-                findings: row.findings,
-                actions: row.actions,
-                timeline: row.timeline,
-                status: row.status as FlagStatus,
-                evidenceSubmitted: row.evidence_submitted,
-                unresolvedDays: row.unresolved_days,
-                attachment: row.attachment_data ? {
-                  name: row.attachment_name,
-                  type: row.attachment_type,
-                  data: row.attachment_data
-                } : undefined
-              };
-            }
+      try {
+        setIsLoading(true);
+        // 1. Fetch Audit Records
+        const { data: auditData, error: auditError } = await supabase
+          .from('audit_records')
+          .select('*');
+        
+        if (!auditError && auditData) {
+          setAudits(prev => {
+            const updated = { ...prev };
+            auditData.forEach(row => {
+              if (updated[row.school_name]) {
+                updated[row.school_name].visitRecords[row.visit_id][row.kpi_id] = {
+                  kpiId: row.kpi_id,
+                  actual: row.actual,
+                  rating: row.rating,
+                  findings: row.findings,
+                  actions: row.actions,
+                  timeline: row.timeline,
+                  status: row.status as FlagStatus,
+                  evidenceSubmitted: row.evidence_submitted,
+                  unresolvedDays: row.unresolved_days,
+                  attachment: row.attachment_data ? {
+                    name: row.attachment_name,
+                    type: row.attachment_type,
+                    data: row.attachment_data
+                  } : undefined
+                };
+              }
+            });
+            return updated;
           });
-          return updated;
-        });
-      }
+        }
 
-      // 2. Fetch Visit Plans
-      const { data: planData, error: planError } = await supabase
-        .from('visit_plans')
-        .select('*');
-      
-      if (!planError && planData) {
-        setVisitPlans(prev => {
-          const updated = { ...prev };
-          planData.forEach(row => {
-            if (updated[row.school_name]) {
-              updated[row.school_name].visits[row.visit_id as keyof VisitPlan['visits']] = row.visit_date;
-            }
+        // 2. Fetch Visit Plans
+        const { data: planData, error: planError } = await supabase
+          .from('visit_plans')
+          .select('*');
+        
+        if (!planError && planData) {
+          setVisitPlans(prev => {
+            const updated = { ...prev };
+            planData.forEach(row => {
+              if (updated[row.school_name]) {
+                updated[row.school_name].visits[row.visit_id as keyof VisitPlan['visits']] = row.visit_date;
+              }
+            });
+            return updated;
           });
-          return updated;
-        });
-      }
+        }
 
-      // 3. Fetch Notifications
-      const { data: notifyData, error: notifyError } = await supabase
-        .from('notifications')
-        .select('*')
-        .order('timestamp', { ascending: false });
-      
-      if (!notifyError && notifyData) {
-        setNotifications(notifyData.map(n => ({
-          id: n.id,
-          performerName: n.performer_name,
-          performerRole: n.performer_role as Role,
-          schoolName: n.school_name,
-          visitId: n.visit_id,
-          timestamp: new Date(n.timestamp),
-          isRead: n.is_read
-        })));
+        // 3. Fetch Notifications
+        const { data: notifyData, error: notifyError } = await supabase
+          .from('notifications')
+          .select('*')
+          .order('timestamp', { ascending: false });
+        
+        if (!notifyError && notifyData) {
+          setNotifications(notifyData.map(n => ({
+            id: n.id,
+            performerName: n.performer_name,
+            performerRole: n.performer_role as Role,
+            schoolName: n.school_name,
+            visitId: n.visit_id,
+            timestamp: new Date(n.timestamp),
+            isRead: n.is_read
+          })));
+        }
+      } catch (err) {
+        console.error("Failed to sync with backend:", err);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -207,6 +215,17 @@ const App: React.FC = () => {
   const handleLogout = () => {
     setCurrentUser(null);
   };
+
+  if (isLoading && !currentUser) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-[#faf9ff]">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+          <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Synchronizing Registry...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!currentUser) {
     return <LoginScreen onLogin={setCurrentUser} />;

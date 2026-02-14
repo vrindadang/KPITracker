@@ -1,7 +1,7 @@
 
 import React, { useMemo } from 'react';
-import { VisitPlan, User, Role } from '../types';
-import { SCHOOLS } from '../constants';
+import { VisitPlan, User, Role } from '../types.ts';
+import { SCHOOLS } from '../constants.ts';
 
 interface VisitPlanProps {
   plans: Record<string, VisitPlan>;

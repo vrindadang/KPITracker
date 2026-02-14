@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { User, Notification, Role } from '../types';
+import { User, Notification, Role } from '../types.ts';
 
 interface HeaderProps {
   user: User;

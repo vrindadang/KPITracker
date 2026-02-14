@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Role } from '../types';
+import { Role } from '../types.ts';
 
 interface SidebarProps {
   role: Role;

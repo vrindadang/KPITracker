@@ -1,7 +1,7 @@
 
 import React from 'react';
-import { User, Role } from '../types';
-import { USERS } from '../constants';
+import { User, Role } from '../types.ts';
+import { USERS } from '../constants.ts';
 
 interface LoginScreenProps {
   onLogin: (user: User) => void;

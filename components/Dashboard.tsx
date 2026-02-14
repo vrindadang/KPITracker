@@ -1,8 +1,8 @@
 
 import React, { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from 'recharts';
-import { SchoolAudit, ThresholdBreach, User, FlagStatus, AuditRecord } from '../types';
-import { SCHOOLS, KPIS } from '../constants';
+import { SchoolAudit, ThresholdBreach, User, FlagStatus, AuditRecord } from '../types.ts';
+import { SCHOOLS, KPIS } from '../constants.ts';
 
 interface DashboardProps {
   audits: Record<string, SchoolAudit>;
