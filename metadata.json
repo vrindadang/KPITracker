@@ -1,0 +1,5 @@
+{
+  "name": "KPI Tracker",
+  "description": "A high-fidelity React application for managing school KPIs across 22 institutions, featuring role-based dashboards, performance tracking, and KPI management with an automated flag logic system.",
+  "requestFramePermissions": []
+}
